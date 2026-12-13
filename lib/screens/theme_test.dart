@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ThemeCard extends StatelessWidget {
   const ThemeCard({
@@ -100,8 +100,8 @@ class ThemeTestScreen extends StatelessWidget {
               text: 'inverse surface',
             ),
             ThemeCard(
-              boxColor: s.background,
-              textColor: s.onBackground,
+              boxColor: s.surface,
+              textColor: s.onSurface,
               text: 'background',
             ),
             ThemeCard(
@@ -110,7 +110,7 @@ class ThemeTestScreen extends StatelessWidget {
               text: 'inverse primary',
             ),
             ThemeCard(
-              boxColor: s.surfaceVariant,
+              boxColor: s.surfaceContainerHighest,
               textColor: s.onSurfaceVariant,
               text: 'surface variant',
             ),

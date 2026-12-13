@@ -4,7 +4,7 @@ import 'package:uuid/uuid.dart';
 import 'package:zeeyou/env/env.dart';
 import 'package:zeeyou/l10n/app_localizations.dart';
 import 'package:zeeyou/models/place.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import 'package:http/http.dart' as http;
@@ -52,11 +52,11 @@ class _MapScreenState extends State<MapScreen> {
   List<dynamic> _placeList = [];
   late GoogleMapController _mapController;
 
-  onMapCreated(GoogleMapController controller) {
+  void onMapCreated(GoogleMapController controller) {
     _mapController = controller;
   }
 
-  _onChanged() {
+  void _onChanged() {
     if (_sessionToken == null) {
       setState(() {
         _sessionToken = const Uuid().v4();
@@ -198,7 +198,7 @@ class _MapScreenState extends State<MapScreen> {
           if (_placeList.isNotEmpty)
             Positioned(
               child: Container(
-                color: Colors.white.withOpacity(0.8),
+                color: Colors.white.withValues(alpha: 0.8),
                 height: 200,
                 child: ListView.builder(
                   itemCount: _placeList.length,

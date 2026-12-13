@@ -45,10 +45,12 @@ jobs:
       - name: Upgrade dependencies (major, fallback to compatible)
         run: |
           flutter pub upgrade --major-versions
+          dart fix --apply # auto-migrates deprecated APIs from new Flutter/package versions
+          flutter gen-l10n
           dart run build_runner build --delete-conflicting-outputs
           if ! flutter analyze --no-fatal-infos --no-fatal-warnings; then
             echo "::warning::Major upgrades break the code, falling back to compatible upgrades"
-            git checkout pubspec.yaml pubspec.lock
+            git checkout pubspec.yaml
             flutter pub upgrade
           fi
 
@@ -86,7 +88,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pubspec.yaml pubspec.lock
+          git add -A
+          # restored secrets are gitignored; refuse to push if one ever gets staged
+          ! git diff --cached --name-only | grep -E 'jks|key\.properties|google-services|firebase_options|\.env$'
           git commit -m "chore(release): $VERSION, monthly dependency update"
           git tag "v${VERSION%+*}"
           git push origin HEAD --tags

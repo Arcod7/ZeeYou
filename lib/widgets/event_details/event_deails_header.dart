@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zeeyou/models/event.dart';
 import 'package:zeeyou/tools/string_extension.dart';
 

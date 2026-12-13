@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:circle_flags/circle_flags.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:motion/motion.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -15,7 +14,7 @@ import 'package:zeeyou/widgets/user_image_picker.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zeeyou/widgets/zee_button.dart';
 import 'package:zeeyou/l10n/app_localizations.dart';
 

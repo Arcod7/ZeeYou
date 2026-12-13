@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:motion/motion.dart';
 
 class DecorationCircle extends StatelessWidget {
@@ -25,7 +25,7 @@ class DecorationCircle extends StatelessWidget {
               end: Alignment.topRight,
               colors: [
                 Theme.of(context).colorScheme.inversePrimary,
-                Theme.of(context).colorScheme.inversePrimary.withOpacity(0.7),
+                Theme.of(context).colorScheme.inversePrimary.withValues(alpha: 0.7),
               ],
             ),
           ),

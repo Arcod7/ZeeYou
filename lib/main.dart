@@ -6,7 +6,7 @@ import 'package:zeeyou/screens/auth.dart';
 import 'package:zeeyou/screens/home.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zeeyou/tools/theme.dart';
 
 import 'package:zeeyou/l10n/app_localizations.dart';

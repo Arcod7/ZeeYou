@@ -3,7 +3,7 @@ import 'package:zeeyou/models/event.dart';
 import 'package:zeeyou/models/color_shade.dart';
 import 'package:zeeyou/widgets/chat_messages.dart';
 import 'package:zeeyou/widgets/new_message.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void openChatScreen(final BuildContext context, final Event event,
     {final void Function()? onTitlePress}) {
@@ -63,7 +63,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Color? color = widget.color != null ? widget.color!.primary : null;
+    final Color? color = widget.color?.primary;
     return Scaffold(
       backgroundColor: Colors.grey[200],
       appBar: AppBar(

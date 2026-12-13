@@ -67,6 +67,8 @@ dependencies:
   envied: ^1.2.0
   sign_in_with_apple: ^7.0.1
   motion: ^2.0.0
+  material_ui: any
+  cupertino_ui: any
 
 dev_dependencies:
   flutter_test:

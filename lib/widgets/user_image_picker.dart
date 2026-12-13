@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:zeeyou/l10n/app_localizations.dart';
@@ -72,7 +72,7 @@ class _UserImagePickerState extends State<UserImagePicker> {
                     iconSize: 40,
                     padding: const EdgeInsets.all(15),
                     style: ButtonStyle(
-                        shape: MaterialStateProperty.all(
+                        shape: WidgetStateProperty.all(
                             CircleBorder(side: border))),
                   ),
             TextButton.icon(

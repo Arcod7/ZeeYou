@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zeeyou/models/event.dart';
 import 'package:zeeyou/screens/set_event.dart';
 import 'package:zeeyou/tools/user_manager.dart';
@@ -81,7 +81,7 @@ class EventDetailsScreen extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(44)),
-              color: Theme.of(context).colorScheme.background,
+              color: Theme.of(context).colorScheme.surface,
             ),
             child: Column(
               children: [

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zeeyou/models/color_shade.dart';
 
 InputDecoration textInputDecoration(String label) => InputDecoration(
