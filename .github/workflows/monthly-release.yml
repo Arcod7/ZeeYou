@@ -1,0 +1,85 @@
+# Monthly: upgrade Flutter + dependencies, check, build, ship to Play internal track, push the bump.
+# Nothing is uploaded or pushed if any step fails.
+name: Monthly Android release
+
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: android-release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Restore secrets
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          KEY_PROPERTIES: ${{ secrets.KEY_PROPERTIES }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          FIREBASE_OPTIONS_DART: ${{ secrets.FIREBASE_OPTIONS_DART }}
+          DOTENV: ${{ secrets.DOTENV }}
+        run: |
+          echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+          printf '%s\n' "$KEY_PROPERTIES" > android/key.properties
+          printf '%s\n' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          printf '%s\n' "$FIREBASE_OPTIONS_DART" > lib/firebase_options.dart
+          printf '%s\n' "$DOTENV" > .env
+
+      - name: Upgrade dependencies
+        run: flutter pub upgrade --major-versions
+
+      - name: Bump version (patch +1, build number +1)
+        run: |
+          v=$(sed -n 's/^version: //p' pubspec.yaml)
+          name=${v%+*}; code=${v#*+}
+          new="${name%.*}.$(( ${name##*.} + 1 ))+$(( code + 1 ))"
+          sed -i "s/^version: .*/version: $new/" pubspec.yaml
+          echo "VERSION=$new" >> "$GITHUB_ENV"
+
+      - name: Generate env code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Test
+        if: hashFiles('test/**') != ''
+        run: flutter test
+
+      - name: Build release bundle
+        run: flutter build appbundle --release --no-tree-shake-icons
+
+      - name: Upload to Play internal track
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.arcod.zeeyou
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          track: internal
+          status: completed
+
+      - name: Push version bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pubspec.yaml pubspec.lock
+          git commit -m "chore(release): $VERSION, monthly dependency update"
+          git tag "v${VERSION%+*}"
+          git push origin HEAD --tags
