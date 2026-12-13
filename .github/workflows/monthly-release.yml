@@ -42,8 +42,15 @@ jobs:
           printf '%s\n' "$FIREBASE_OPTIONS_DART" > lib/firebase_options.dart
           printf '%s\n' "$DOTENV" > .env
 
-      - name: Upgrade dependencies
-        run: flutter pub upgrade --major-versions
+      - name: Upgrade dependencies (major, fallback to compatible)
+        run: |
+          flutter pub upgrade --major-versions
+          dart run build_runner build --delete-conflicting-outputs
+          if ! flutter analyze --no-fatal-infos --no-fatal-warnings; then
+            echo "::warning::Major upgrades break the code, falling back to compatible upgrades"
+            git checkout pubspec.yaml pubspec.lock
+            flutter pub upgrade
+          fi
 
       - name: Bump version (patch +1, build number +1)
         run: |
