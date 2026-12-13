@@ -28,6 +28,21 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Align Gradle, AGP and Kotlin with the current Flutter template
+        run: |
+          flutter create -q --platforms android --project-name tpl "$RUNNER_TEMP/tpl"
+          t="$RUNNER_TEMP/tpl/android"
+          url=$(grep '^distributionUrl=' "$t/gradle/wrapper/gradle-wrapper.properties" | cut -d= -f2-)
+          agp=$(grep -oP 'com\.android\.application"\) version "\K[^"]+' "$t/settings.gradle.kts")
+          kt=$(grep -oP 'kotlin\.android"\) version "\K[^"]+' "$t/settings.gradle.kts")
+          sed -i "s#^distributionUrl=.*#distributionUrl=${url//\\/\\\\}#" android/gradle/wrapper/gradle-wrapper.properties
+          sed -i -E "s/(\"com.android.application\" version \")[^\"]+/\1$agp/; s/(\"org.jetbrains.kotlin.android\" version \")[^\"]+/\1$kt/" android/settings.gradle
+          # carry over new android.* flags the template introduces
+          grep '^android\.' "$t/gradle.properties" | while IFS='=' read -r k v; do
+            grep -q "^$k=" android/gradle.properties || echo "$k=$v" >> android/gradle.properties
+          done
+          git diff --stat android
+
       - name: Restore secrets
         env:
           UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}

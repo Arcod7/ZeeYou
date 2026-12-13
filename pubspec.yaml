@@ -41,7 +41,7 @@ dependencies:
   cloud_firestore: ^6.0.0
   firebase_messaging: ^16.0.0
   intl: ^0.20.2
-  material_design_icons_flutter: ^7.0.7296
+  flutter_material_design_icons: ^3.1.0
   uuid: ^4.4.2
   flutter_launcher_icons: ^0.14.4
   google_maps_flutter: ^2.9.0

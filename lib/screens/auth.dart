@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:circle_flags/circle_flags.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:motion/motion.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:zeeyou/data/staff.dart';
