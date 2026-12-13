@@ -30,7 +30,7 @@ jobs:
 
       - name: Align Gradle, AGP and Kotlin with the current Flutter template
         run: |
-          flutter create -q --platforms android --project-name tpl "$RUNNER_TEMP/tpl"
+          flutter create --platforms android --project-name tpl "$RUNNER_TEMP/tpl"
           t="$RUNNER_TEMP/tpl/android"
           url=$(grep '^distributionUrl=' "$t/gradle/wrapper/gradle-wrapper.properties" | cut -d= -f2-)
           agp=$(grep -oP 'com\.android\.application"\) version "\K[^"]+' "$t/settings.gradle.kts")
