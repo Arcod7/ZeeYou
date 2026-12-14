@@ -1,0 +1,51 @@
+# 8th of the month: promote the latest internal-track release to production, after a week of testing.
+# Run it by hand to promote right away. Disable this workflow on GitHub to veto a release.
+name: Promote to production
+
+on:
+  schedule:
+    - cron: "0 6 8 * *"
+  workflow_dispatch:
+
+concurrency: android-release
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Promote internal release to production
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PACKAGE: com.arcod.zeeyou
+        run: |
+          pip install -q google-api-python-client google-auth
+          printf '%s' "$PLAY_JSON" > "$RUNNER_TEMP/play.json"
+          python3 - "$RUNNER_TEMP/play.json" <<'EOF'
+          import os, sys
+          from google.oauth2 import service_account
+          from googleapiclient.discovery import build
+
+          pkg = os.environ["PACKAGE"]
+          creds = service_account.Credentials.from_service_account_file(
+              sys.argv[1], scopes=["https://www.googleapis.com/auth/androidpublisher"])
+          edits = build("androidpublisher", "v3", credentials=creds).edits()
+
+          def latest(edit_id, track):
+              rel = edits.tracks().get(packageName=pkg, editId=edit_id, track=track).execute().get("releases", [])
+              done = [r for r in rel if r.get("status") == "completed" and r.get("versionCodes")]
+              return max(done, key=lambda r: max(map(int, r["versionCodes"])), default=None)
+
+          edit_id = edits.insert(packageName=pkg, body={}).execute()["id"]
+          internal, prod = latest(edit_id, "internal"), latest(edit_id, "production")
+          code = lambda r: max(map(int, r["versionCodes"])) if r else 0
+          if not internal or code(internal) <= code(prod):
+              print(f"Nothing to promote (internal {code(internal)}, production {code(prod)})")
+              edits.delete(packageName=pkg, editId=edit_id).execute()
+              sys.exit(0)
+          edits.tracks().update(packageName=pkg, editId=edit_id, track="production", body={
+              "track": "production",
+              "releases": [{"name": internal.get("name"), "versionCodes": internal["versionCodes"], "status": "completed"}],
+          }).execute()
+          edits.commit(packageName=pkg, editId=edit_id).execute()
+          print(f"Promoted {internal.get('name')} ({code(internal)}) to production, pending Google review")
+          EOF
