@@ -558,6 +558,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave the event'**
   String get leaveEvent;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for this email, you\'ll get a link to reset your password.'**
+  String get resetEmailSent;
 }
 
 class _AppLocalizationsDelegate

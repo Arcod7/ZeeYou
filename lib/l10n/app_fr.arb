@@ -78,5 +78,7 @@
   "or": "OU",
   "signInGoogle": "Se connecter avec Google",
   "signInApple": "Se connecter avec Apple",
-  "leaveEvent": "Partir d'ici"
+  "leaveEvent": "Partir d'ici",
+  "forgotPassword": "Mot de passe oublié ?",
+  "resetEmailSent": "Si un compte existe pour cet email, tu vas recevoir un lien pour changer ton mot de passe."
 }

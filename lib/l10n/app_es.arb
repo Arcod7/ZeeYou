@@ -78,5 +78,7 @@
   "or": "O",
   "signInGoogle": "Iniciar sesión con Google",
   "signInApple": "Iniciar sessión con Apple",
-  "leaveEvent": "Abandonar el evento"
+  "leaveEvent": "Abandonar el evento",
+  "forgotPassword": "¿Olvidaste tu contraseña?",
+  "resetEmailSent": "Si existe una cuenta con este correo, recibirás un enlace para cambiar tu contraseña."
 }

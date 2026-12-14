@@ -242,4 +242,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get leaveEvent => 'Abandonar el evento';
+
+  @override
+  String get forgotPassword => '¿Olvidaste tu contraseña?';
+
+  @override
+  String get resetEmailSent =>
+      'Si existe una cuenta con este correo, recibirás un enlace para cambiar tu contraseña.';
 }

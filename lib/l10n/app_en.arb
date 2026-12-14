@@ -78,5 +78,7 @@
   "or": "OR",
   "signInGoogle": "Sign in with Google",
   "signInApple": "Sign in with Apple",
-  "leaveEvent": "Leave the event"
+  "leaveEvent": "Leave the event",
+  "forgotPassword": "Forgot password?",
+  "resetEmailSent": "If an account exists for this email, you'll get a link to reset your password."
 }

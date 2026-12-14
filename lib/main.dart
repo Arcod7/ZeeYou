@@ -1,3 +1,4 @@
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:motion/motion.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +21,10 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  // Web OAuth client from google-services.json (public); Android needs it to get an ID token for Firebase.
+  await GoogleSignIn.instance.initialize(
+      serverClientId:
+          '427624094170-t33tnre7f38vq4o6eq3bp35pnlmkc3ok.apps.googleusercontent.com');
   runApp(const ProviderScope(child: App()));
 }
 

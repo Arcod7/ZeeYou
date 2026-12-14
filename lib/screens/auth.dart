@@ -14,6 +14,7 @@ import 'package:zeeyou/widgets/user_image_picker.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zeeyou/widgets/zee_button.dart';
 import 'package:zeeyou/l10n/app_localizations.dart';
@@ -41,6 +42,13 @@ class _AuthScreenState extends State<AuthScreen> {
   var _enteredUserName = '';
   var _isAuthenticating = false;
   File? _selectedImage;
+  final _emailController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
 
   Future<void> _createAccountInFirebase(UserCredential userCredentials,
       String username, String userEmail, String userImageUrl) async {
@@ -118,35 +126,54 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  void _showError(AppLocalizations l10n) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.failedToConnect)));
+  }
+
   void _signInWithGoogle(AppLocalizations l10n) async {
-    // final GoogleSignInAccount? gUser = await GoogleSignIn.instance.authenticate();
-    // if (gUser == null) {
-    //   if (context.mounted) {
-    //     ScaffoldMessenger.of(context).clearSnackBars();
-    //     ScaffoldMessenger.of(context)
-    //         .showSnackBar(SnackBar(content: Text(l10n.failedToConnect)));
-    //   }
-    //   return;
-    // }
-    // final GoogleSignInAuthentication gAuth = await gUser.authentication;
-    // final AuthCredential credential = GoogleAuthProvider.credential(
-    //   accessToken: gAuth.accessToken,
-    //   idToken: gAuth.idToken,
-    // );
+    try {
+      final gUser = await GoogleSignIn.instance.authenticate();
+      final credential =
+          GoogleAuthProvider.credential(idToken: gUser.authentication.idToken);
+      final userCredentials = await _firebase.signInWithCredential(credential);
 
-    // final userCredentials = await _firebase.signInWithCredential(credential);
+      final userDocument = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(userCredentials.user!.uid)
+          .get();
+      if (userDocument.data() == null) {
+        await _createAccountInFirebase(
+            userCredentials,
+            gUser.displayName ?? gUser.email.split('@')[0],
+            gUser.email,
+            gUser.photoUrl ?? "https://picsum.photos/400/");
+      }
+    } on GoogleSignInException catch (e) {
+      if (e.code != GoogleSignInExceptionCode.canceled) _showError(l10n);
+    } catch (e) {
+      _showError(l10n);
+    }
+  }
 
-    // final userDocumentRef = FirebaseFirestore.instance
-    //     .collection('users')
-    //     .doc(userCredentials.user!.uid);
-
-    // final userDocument = await userDocumentRef.get();
-    // if (userDocument.data() == null) {
-    //   String userImageUrl = gUser.photoUrl ?? defaultUserImageUrl;
-    //   String username = gUser.displayName ?? gUser.email.split('@')[0];
-    //   await _createAccountInFirebase(
-    //       userCredentials, username, gUser.email, userImageUrl);
-    // }
+  void _resetPassword(AppLocalizations l10n) async {
+    final email = _emailController.text.trim();
+    ScaffoldMessenger.of(context).clearSnackBars();
+    if (!email.contains('@')) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.validEmailPlease)));
+      return;
+    }
+    try {
+      await _firebase.sendPasswordResetEmail(email: email);
+    } catch (_) {
+      // same message either way: don't reveal whether an account exists
+    }
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.resetEmailSent)));
   }
 
   void _signInWithApple(AppLocalizations l10n) async {
@@ -284,6 +311,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                             const SizedBox(height: 10),
                             TextFormField(
+                              controller: _emailController,
                               decoration: textInputDecoration(l10n.email),
                               keyboardType: TextInputType.emailAddress,
                               autocorrect: false,
@@ -317,6 +345,16 @@ class _AuthScreenState extends State<AuthScreen> {
                             const SizedBox(
                               height: 12,
                             ),
+                            if (_isLogin)
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: !_isAuthenticating
+                                      ? () => _resetPassword(l10n)
+                                      : null,
+                                  child: Text(l10n.forgotPassword),
+                                ),
+                              ),
                             ZeeButton(
                               text: _isLogin ? l10n.connection : l10n.register,
                               onPressed: _submit,
@@ -349,13 +387,13 @@ class _AuthScreenState extends State<AuthScreen> {
                                       child: const Divider())),
                             ]),
                             const SizedBox(height: 10),
-                            // OutlinedButton.icon(
-                            //   onPressed: !_isAuthenticating
-                            //       ? () => _signInWithGoogle(l10n)
-                            //       : null,
-                            //   icon: Icon(MdiIcons.google),
-                            //   label: Text(l10n.signInGoogle),
-                            // ),
+                            OutlinedButton.icon(
+                              onPressed: !_isAuthenticating
+                                  ? () => _signInWithGoogle(l10n)
+                                  : null,
+                              icon: Icon(MdiIcons.google),
+                              label: Text(l10n.signInGoogle),
+                            ),
                             if (Platform.isIOS)
                               OutlinedButton.icon(
                                 onPressed: !_isAuthenticating

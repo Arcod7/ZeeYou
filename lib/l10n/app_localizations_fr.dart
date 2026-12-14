@@ -243,4 +243,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get leaveEvent => 'Partir d\'ici';
+
+  @override
+  String get forgotPassword => 'Mot de passe oublié ?';
+
+  @override
+  String get resetEmailSent =>
+      'Si un compte existe pour cet email, tu vas recevoir un lien pour changer ton mot de passe.';
 }
