@@ -108,4 +108,5 @@ jobs:
           ! git diff --cached --name-only | grep -E 'jks|key\.properties|google-services|firebase_options|\.env$'
           git commit -m "chore(release): $VERSION, monthly dependency update"
           git tag "v${VERSION%+*}"
+          git pull --rebase origin "${GITHUB_REF_NAME}" # main may have moved during the build
           git push origin HEAD --tags
