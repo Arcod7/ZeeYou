@@ -7,8 +7,20 @@ import 'package:zeeyou/tools/user_manager.dart';
 import 'package:zeeyou/widgets/home/event_card.dart';
 import 'package:zeeyou/l10n/app_localizations.dart';
 
-class EventListStream extends StatelessWidget {
+class EventListStream extends StatefulWidget {
   const EventListStream({super.key});
+
+  @override
+  State<EventListStream> createState() => _EventListStreamState();
+}
+
+class _EventListStreamState extends State<EventListStream> {
+  // created once: a rebuild (e.g. coming back from a chat) must not resubscribe and flash the list
+  late final _events = FirebaseFirestore.instance
+      .collection('events')
+      .where('user_list', arrayContains: loggedUserId)
+      .orderBy('updatedAt', descending: true)
+      .snapshots();
 
   Event _getEvent(final event, String eventId) => Event(
         title: event['title'],
@@ -45,11 +57,7 @@ class EventListStream extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return StreamBuilder(
-        stream: FirebaseFirestore.instance
-            .collection('events')
-            .where('user_list', arrayContains: loggedUserId)
-            .orderBy('updatedAt', descending: true)
-            .snapshots(),
+        stream: _events,
         builder: (ctx, eventSnapshots) {
           if (eventSnapshots.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());

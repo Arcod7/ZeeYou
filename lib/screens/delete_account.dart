@@ -27,7 +27,7 @@ Future<void> showDeleteAccountDialog({required BuildContext context}) async {
               foregroundColor: Theme.of(context).colorScheme.onErrorContainer),
           onPressed: () async {
             SharedPreferences.getInstance()
-                .then((prefs) => prefs.remove('currentUserImageUrl'));
+                .then((prefs) => prefs.remove('currentUserImageUrl_$loggedUserId'));
             try {
               await FirebaseAuth.instance.currentUser!.delete();
               await FirebaseFirestore.instance

@@ -53,6 +53,11 @@ class UsersListScreen extends StatefulWidget {
 }
 
 class _UsersListScreenState extends State<UsersListScreen> {
+  // created once: a rebuild (e.g. coming back from a chat) must not resubscribe and flash the list
+  late final _users = FirebaseFirestore.instance
+      .collection('users')
+      .orderBy('username')
+      .snapshots();
   late final Set<String> selectedUserIds;
 
   @override
@@ -81,10 +86,7 @@ class _UsersListScreenState extends State<UsersListScreen> {
         ],
       ),
       body: StreamBuilder(
-          stream: FirebaseFirestore.instance
-              .collection('users')
-              .orderBy('username')
-              .snapshots(),
+          stream: _users,
           builder: (context, userSnapshots) {
             if (!userSnapshots.hasData || userSnapshots.data!.docs.isEmpty) {
               return Center(

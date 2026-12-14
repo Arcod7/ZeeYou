@@ -3,8 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zeeyou/data/staff.dart';
 import 'package:zeeyou/screens/chat.dart';
 
-class AdminChatScreen extends StatelessWidget {
+class AdminChatScreen extends StatefulWidget {
   const AdminChatScreen({super.key});
+
+  @override
+  State<AdminChatScreen> createState() => _AdminChatScreenState();
+}
+
+class _AdminChatScreenState extends State<AdminChatScreen> {
+  // created once: a rebuild (e.g. coming back from a chat) must not resubscribe and flash the list
+  late final _chats = FirebaseFirestore.instance
+      .collectionGroup('staff_chat')
+      .orderBy('createdAt', descending: true)
+      .snapshots();
 
   @override
   Widget build(BuildContext context) {
@@ -13,10 +24,7 @@ class AdminChatScreen extends StatelessWidget {
         title: const Text('Admin chat'),
       ),
       body: StreamBuilder(
-        stream: FirebaseFirestore.instance
-            .collectionGroup('staff_chat')
-            .orderBy('createdAt', descending: true)
-            .snapshots(),
+        stream: _chats,
         builder: (context, snapshots) {
           if (snapshots.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());

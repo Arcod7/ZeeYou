@@ -5,7 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zeeyou/l10n/app_localizations.dart';
 
-class ChatMessages extends StatelessWidget {
+class ChatMessages extends StatefulWidget {
   const ChatMessages({
     super.key,
     required this.chatCollectionRef,
@@ -16,13 +16,21 @@ class ChatMessages extends StatelessWidget {
   final ColorShade? color;
 
   @override
+  State<ChatMessages> createState() => _ChatMessagesState();
+}
+
+class _ChatMessagesState extends State<ChatMessages> {
+  // created once: a rebuild (e.g. coming back from a chat) must not resubscribe and flash the list
+  late final _messages =
+      widget.chatCollectionRef.orderBy('createdAt', descending: true).snapshots();
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final authenticatedUser = FirebaseAuth.instance.currentUser!;
 
     return StreamBuilder(
-      stream:
-          chatCollectionRef.orderBy('createdAt', descending: true).snapshots(),
+      stream: _messages,
       builder: (ctx, chatSnapshots) {
         if (chatSnapshots.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -64,23 +72,23 @@ class ChatMessages extends StatelessWidget {
 
             if (nextUserIsSame) {
               return MessageBubble.next(
-                chatCollectionRef: chatCollectionRef,
+                chatCollectionRef: widget.chatCollectionRef,
                 message: chatMessage['text'],
                 messageId: messageId,
                 isMessageLiked: chatMessage['isLiked'],
                 isMe: authenticatedUser.uid == currentMessageUserId,
-                color: color,
+                color: widget.color,
               );
             } else {
               return MessageBubble.first(
-                chatCollectionRef: chatCollectionRef,
+                chatCollectionRef: widget.chatCollectionRef,
                 userImage: chatMessage['userImage'],
                 username: chatMessage['username'],
                 message: chatMessage['text'],
                 messageId: messageId,
                 isMessageLiked: chatMessage['isLiked'],
                 isMe: authenticatedUser.uid == currentMessageUserId,
-                color: color,
+                color: widget.color,
               );
             }
           },

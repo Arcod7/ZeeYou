@@ -5,12 +5,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeyou/tools/user_manager.dart';
 import 'package:zeeyou/widgets/big_user_image.dart';
 
-class UserIcon extends StatelessWidget {
+class UserIcon extends StatefulWidget {
   const UserIcon({super.key});
+
+  @override
+  State<UserIcon> createState() => _UserIconState();
+}
+
+class _UserIconState extends State<UserIcon> {
+  late final _url = getUrl(); // fetched once, not on every rebuild
 
   Future<String> getUrl() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? urlInStorage = prefs.getString('currentUserImageUrl');
+    String? urlInStorage = prefs.getString('currentUserImageUrl_$loggedUserId');
     if (urlInStorage != null) {
       return urlInStorage;
     } else {
@@ -18,8 +25,8 @@ class UserIcon extends StatelessWidget {
           .collection('users')
           .doc(loggedUserId)
           .get();
-      String downloadUrl = user.data()!['image_url'];
-      prefs.setString('currentUserImageUrl', downloadUrl);
+      String downloadUrl = user.data()?['image_url'] ?? defaultUserImageUrl;
+      prefs.setString('currentUserImageUrl_$loggedUserId', downloadUrl);
       return downloadUrl;
     }
   }
@@ -28,7 +35,7 @@ class UserIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return FutureBuilder(
       initialData: null,
-      future: getUrl(),
+      future: _url,
       builder: (ctx, data) => GestureDetector(
         onTap: () {},
         child: Padding(

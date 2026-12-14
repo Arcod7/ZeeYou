@@ -94,7 +94,7 @@ class MoreButton extends StatelessWidget {
             GoogleSignIn.instance.signOut();
             FirebaseAuth.instance.signOut();
             SharedPreferences.getInstance()
-                .then((prefs) => prefs.remove('currentUserImageUrl'));
+                .then((prefs) => prefs.remove('currentUserImageUrl_$loggedUserId'));
           },
         ),
         PopupMenuItem(
