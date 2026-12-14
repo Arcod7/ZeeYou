@@ -1,3 +1,4 @@
+import 'package:zeeyou/tools/user_manager.dart';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -42,6 +43,13 @@ class _BigUserImageState extends State<BigUserImage> {
                   color: Colors.transparent,
                 ),
                 imageProvider: CachedNetworkImageProvider(widget.imageUrl),
+                // broken or deleted photo: show the default avatar instead of an error icon
+                errorBuilder: (context, error, stackTrace) => PhotoView(
+                  backgroundDecoration:
+                      const BoxDecoration(color: Colors.transparent),
+                  imageProvider:
+                      const CachedNetworkImageProvider(defaultUserImageUrl),
+                ),
               ),
               // CachedNetworkImage(
               //   imageUrl: widget.imageUrl,
