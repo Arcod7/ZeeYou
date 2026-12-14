@@ -1,3 +1,4 @@
+import 'package:zeeyou/tools/app_info.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zeeyou/widgets/home/add_event_button.dart';
 import 'package:zeeyou/widgets/home/event_list_stream.dart';
@@ -15,8 +16,14 @@ class HomeScreen extends StatelessWidget {
         leading: const UserIcon(),
         backgroundColor: Theme.of(context).colorScheme.primaryContainer,
         centerTitle: true,
-        title: Text('ZeeYou',
-            style: TextStyle(color: Theme.of(context).colorScheme.onPrimary)),
+        title: Text.rich(
+          TextSpan(text: 'ZeeYou', children: [
+            TextSpan(
+                text: '  v$appVersion',
+                style: const TextStyle(fontSize: 12)),
+          ]),
+          style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
+        ),
         actions: const [MoreButton()],
       ),
       backgroundColor: Colors.blueGrey[50],

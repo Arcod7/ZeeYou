@@ -1,3 +1,4 @@
+import 'package:zeeyou/tools/user_manager.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
@@ -50,7 +51,9 @@ class MessageBubble extends StatelessWidget {
             Positioned(
               top: 15,
               child: CircleAvatar(
-                backgroundImage: NetworkImage(
+                backgroundImage: const NetworkImage(defaultUserImageUrl),
+                onForegroundImageError: (_, __) {},
+                foregroundImage: NetworkImage(
                   userImage!,
                 ),
                 backgroundColor: theme.colorScheme.primary.withAlpha(180),

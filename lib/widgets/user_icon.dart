@@ -53,7 +53,9 @@ class _UserIconState extends State<UserIcon> {
                   child: Hero(
                       tag: data.data!,
                       child: CircleAvatar(
-                        backgroundImage: CachedNetworkImageProvider(data.data!),
+                        backgroundImage: const NetworkImage(defaultUserImageUrl),
+                        onForegroundImageError: (_, __) {},
+                        foregroundImage: CachedNetworkImageProvider(data.data!),
                       )),
                 ),
         ),

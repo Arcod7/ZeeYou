@@ -1,3 +1,5 @@
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:zeeyou/tools/app_info.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:motion/motion.dart';
@@ -25,6 +27,7 @@ void main() async {
   await GoogleSignIn.instance.initialize(
       serverClientId:
           '427624094170-t33tnre7f38vq4o6eq3bp35pnlmkc3ok.apps.googleusercontent.com');
+  appVersion = (await PackageInfo.fromPlatform()).version;
   runApp(const ProviderScope(child: App()));
 }
 
@@ -46,6 +49,7 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
+  final _authState = FirebaseAuth.instance.authStateChanges(); // subscribe once
   bool creatingAccount = false;
   Locale _locale = const Locale('en');
 
@@ -88,7 +92,7 @@ class _AppState extends State<App> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       debugShowCheckedModeBanner: false,
       home: StreamBuilder(
-        stream: FirebaseAuth.instance.authStateChanges(),
+        stream: _authState,
         builder: (ctx, snapshot) {
           // if (snapshot.connectionState == ConnectionState.waiting) {
           //   return const SplashScreen();

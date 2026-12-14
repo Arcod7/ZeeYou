@@ -21,7 +21,9 @@ class UserTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: CircleAvatar(
-        backgroundImage: NetworkImage(
+        backgroundImage: const NetworkImage(defaultUserImageUrl),
+        onForegroundImageError: (_, __) {},
+        foregroundImage: NetworkImage(
           loadedUser.userImageUrl,
         ),
       ),

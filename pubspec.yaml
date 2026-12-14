@@ -69,6 +69,7 @@ dependencies:
   motion: ^2.0.0
   material_ui: any
   cupertino_ui: any
+  package_info_plus: ^9.0.1
 
 dev_dependencies:
   flutter_test:
